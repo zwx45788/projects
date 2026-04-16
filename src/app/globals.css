@@ -1,0 +1,757 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* ============================================================
+   全站统一宋体字体系统
+   ============================================================ */
+
+/* 字体变量定义 - 完整宋体字体栈 */
+:root {
+  /* 主字体栈 - 宋体体系 */
+  --font-serif-cn: 
+    "Noto Serif SC",
+    "Source Han Serif SC", 
+    "Source Han Serif CN",
+    "Songti SC",
+    "STSong",
+    "SimSun",
+    "FangSong",
+    "STFangsong",
+    serif;
+  
+  /* 无衬线字体 - 仅用于按钮、标签等小字号场景 */
+  --font-ui: 
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  
+  /* 等宽字体 - 仅用于代码块 */
+  --font-mono-cn:
+    "SF Mono",
+    "Fira Code",
+    "Fira Mono",
+    "Menlo",
+    "Monaco",
+    "Consolas",
+    "Liberation Mono",
+    ui-monospace,
+    monospace;
+}
+
+@theme inline {
+  --font-sans:
+    "Noto Serif SC",
+    "Source Han Serif SC",
+    "Source Han Serif CN",
+    "Songti SC",
+    "STSong",
+    "SimSun",
+    "FangSong",
+    "STFangsong",
+    serif;
+  
+  --font-serif:
+    "Noto Serif SC",
+    "Source Han Serif SC",
+    "Source Han Serif CN",
+    "Songti SC",
+    "STSong",
+    "SimSun",
+    "FangSong",
+    "STFangsong",
+    serif;
+  
+  --font-mono:
+    "SF Mono",
+    "Fira Code",
+    "Fira Mono",
+    "Menlo",
+    "Monaco",
+    "Consolas",
+    "Liberation Mono",
+    ui-monospace,
+    monospace;
+  
+  /* 颜色变量 - 用于 shadcn/ui 组件 */
+  --color-background: oklch(0.98 0.005 180);
+  --color-foreground: oklch(0.15 0.02 180);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.15 0.02 180);
+  --color-popover: oklch(1 0 0);
+  --color-popover-foreground: oklch(0.15 0.02 180);
+  --color-primary: oklch(0.45 0.12 160);
+  --color-primary-foreground: oklch(0.98 0.005 180);
+  --color-secondary: oklch(0.95 0.01 180);
+  --color-secondary-foreground: oklch(0.25 0.02 180);
+  --color-muted: oklch(0.96 0.01 180);
+  --color-muted-foreground: oklch(0.5 0.02 180);
+  --color-accent: oklch(0.92 0.02 180);
+  --color-accent-foreground: oklch(0.2 0.02 180);
+  --color-destructive: oklch(0.55 0.22 25);
+  --color-border: oklch(0.9 0.01 180);
+  --color-input: oklch(0.9 0.01 180);
+  --color-ring: oklch(0.45 0.12 160);
+  --color-chart-1: oklch(0.45 0.12 160);
+  --color-chart-2: oklch(0.35 0.15 250);
+  --color-chart-3: oklch(0.75 0.15 85);
+  --color-chart-4: oklch(0.65 0.1 300);
+  --color-chart-5: oklch(0.55 0.12 120);
+  --color-sidebar: oklch(0.98 0.005 180);
+  --color-sidebar-foreground: oklch(0.15 0.02 180);
+  --color-sidebar-primary: oklch(0.45 0.12 160);
+  --color-sidebar-primary-foreground: oklch(0.98 0.005 180);
+  --color-sidebar-accent: oklch(0.95 0.01 180);
+  --color-sidebar-accent-foreground: oklch(0.25 0.02 180);
+  --color-sidebar-border: oklch(0.9 0.01 180);
+  --color-sidebar-ring: oklch(0.45 0.12 160);
+  
+  /* 边框颜色 - 用于 border-border 等工具类 */
+  --border: oklch(0.9 0.01 180);
+  
+  /* 圆角 */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ============================================================
+   全局变量定义
+   ============================================================ */
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.98 0.005 180);
+  --foreground: oklch(0.15 0.02 180);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.15 0.02 180);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.15 0.02 180);
+  --primary: oklch(0.45 0.12 160);
+  --primary-foreground: oklch(0.98 0.005 180);
+  --secondary: oklch(0.95 0.01 180);
+  --secondary-foreground: oklch(0.25 0.02 180);
+  --muted: oklch(0.96 0.01 180);
+  --muted-foreground: oklch(0.5 0.02 180);
+  --accent: oklch(0.92 0.02 180);
+  --accent-foreground: oklch(0.2 0.02 180);
+  --destructive: oklch(0.55 0.22 25);
+  --border: oklch(0.9 0.01 180);
+  --input: oklch(0.9 0.01 180);
+  --ring: oklch(0.45 0.12 160);
+  --chart-1: oklch(0.45 0.12 160);
+  --chart-2: oklch(0.35 0.15 250);
+  --chart-3: oklch(0.75 0.15 85);
+  --chart-4: oklch(0.65 0.1 300);
+  --chart-5: oklch(0.55 0.12 120);
+  --sidebar: oklch(0.98 0.005 180);
+  --sidebar-foreground: oklch(0.15 0.02 180);
+  --sidebar-primary: oklch(0.45 0.12 160);
+  --sidebar-primary-foreground: oklch(0.98 0.005 180);
+  --sidebar-accent: oklch(0.95 0.01 180);
+  --sidebar-accent-foreground: oklch(0.25 0.02 180);
+  --sidebar-border: oklch(0.9 0.01 180);
+  --sidebar-ring: oklch(0.45 0.12 160);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* ============================================================
+   第一层：根节点强制字体继承
+   ============================================================ */
+html {
+  font-family: var(--font-serif-cn);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-serif-cn);
+  font-weight: 400;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   第二层：HTML 元素批量覆盖
+   ============================================================ */
+/* 文本级元素 */
+html, body, div, span, p, a, small, strong, em, b, i, u, s, 
+mark, del, ins, sub, sup, q, cite, data, time, abbr, figcaption, 
+blockquote, figure, main, article, section, aside, header, footer, 
+nav, address, details, summary {
+  font-family: var(--font-serif-cn);
+}
+
+/* 标题元素 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif-cn);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+/* 列表元素 */
+ul, ol, li, dl, dt, dd {
+  font-family: var(--font-serif-cn);
+}
+
+/* 表格元素 */
+table, thead, tbody, tfoot, tr, th, td, caption, colgroup, col {
+  font-family: var(--font-serif-cn);
+}
+
+/* 表单元素 */
+button, input, textarea, select, option, optgroup, label, legend, 
+fieldset, datalist, output, meter, progress {
+  font-family: var(--font-serif-cn);
+}
+
+/* 链接元素 */
+a, area, link {
+  font-family: var(--font-serif-cn);
+}
+
+/* 代码元素 - 例外：保持等宽 */
+code, pre, kbd, samp, var {
+  font-family: var(--font-mono-cn);
+}
+
+/* 占位符 */
+::placeholder {
+  font-family: var(--font-serif-cn);
+  opacity: 0.5;
+}
+
+/* SVG */
+svg text, svg tspan {
+  font-family: var(--font-serif-cn);
+}
+
+/* ============================================================
+   第三层：组件库覆盖
+   ============================================================ */
+/* Tailwind prose */
+.prose, .prose * {
+  font-family: var(--font-serif-cn);
+}
+
+/* 通用容器 */
+.container, .wrapper, .card, .modal, .dialog, .drawer, .sheet {
+  font-family: var(--font-serif-cn);
+}
+
+.popover, .tooltip, .dropdown, .menu, .tabs, .accordion {
+  font-family: var(--font-serif-cn);
+}
+
+.collapsible, .alert, .toast, .notification, .badge, .chip, .tag {
+  font-family: var(--font-serif-cn);
+}
+
+/* 按钮和输入 */
+button, [role="button"], .btn, .button {
+  font-family: var(--font-serif-cn);
+}
+
+.input, .input-field, .text-field, .search-input, .form-input {
+  font-family: var(--font-serif-cn);
+}
+
+/* 下拉菜单 */
+.select, .select-trigger, .select-content, .select-item {
+  font-family: var(--font-serif-cn);
+}
+
+/* 表格 */
+.table, .data-table {
+  font-family: var(--font-serif-cn);
+}
+
+/* 分页 */
+.pagination, .pager, .page-item, .page-link {
+  font-family: var(--font-serif-cn);
+}
+
+/* 状态 */
+.empty-state, .loading-state, .error-state, .skeleton, .placeholder {
+  font-family: var(--font-serif-cn);
+}
+
+/* ============================================================
+   第四层：Shadcn/ui 组件覆盖
+   ============================================================ */
+/* 所有包含 radix- 的元素 */
+[class*="radix-"] {
+  font-family: var(--font-serif-cn);
+}
+
+/* shadcn 组件 */
+[class*="shadcn-"] {
+  font-family: var(--font-serif-cn);
+}
+
+/* 按钮 */
+.shadcn-button, button {
+  font-family: var(--font-serif-cn);
+}
+
+/* 输入 */
+.shadcn-input, input {
+  font-family: var(--font-serif-cn);
+}
+
+/* 文本域 */
+.shadcn-textarea, textarea {
+  font-family: var(--font-serif-cn);
+}
+
+/* 选择器 */
+.shadcn-select, select {
+  font-family: var(--font-serif-cn);
+}
+
+/* 标签 */
+.shadcn-label, label {
+  font-family: var(--font-serif-cn);
+}
+
+/* 卡片 */
+.shadcn-card, [class*="card"] {
+  font-family: var(--font-serif-cn);
+}
+
+/* 对话框 */
+.shadcn-dialog, [class*="dialog"], .shadcn-modal, [class*="modal"] {
+  font-family: var(--font-serif-cn);
+}
+
+/* 下拉菜单 */
+.shadcn-dropdown-menu, [class*="dropdown"], [class*="menu"] {
+  font-family: var(--font-serif-cn);
+}
+
+/* 弹出层 */
+.shadcn-popover, [class*="popover"], .shadcn-tooltip, [class*="tooltip"] {
+  font-family: var(--font-serif-cn);
+}
+
+/* 标签页 */
+.shadcn-tabs, [class*="tabs"] {
+  font-family: var(--font-serif-cn);
+}
+
+/* 表格 */
+.shadcn-table, [class*="table"] {
+  font-family: var(--font-serif-cn);
+}
+
+/* ============================================================
+   第五层：特殊内容区域
+   ============================================================ */
+/* Markdown 内容 */
+.markdown-content, .markdown-content *, 
+.markdown-body, .markdown-body *,
+.prose-content, .prose-content * {
+  font-family: var(--font-serif-cn);
+}
+
+/* 聊天消息 */
+.chat-message, .chat-message *, 
+.message-bubble, .message-bubble *,
+.conversation-message, .conversation-message * {
+  font-family: var(--font-serif-cn);
+}
+
+/* 富文本编辑 */
+.rich-text, .rich-text *, 
+.editor-content, .editor-content *,
+.text-editor, .text-editor * {
+  font-family: var(--font-serif-cn);
+}
+
+/* 法律文书 */
+.legal-document, .legal-document *, 
+.contract-text, .contract-text * {
+  font-family: var(--font-serif-cn);
+}
+
+/* 表单内容 */
+.form-content, .form-content *, 
+.form-body, .form-body * {
+  font-family: var(--font-serif-cn);
+}
+
+/* 详情描述 */
+.description, .description *, 
+.summary-text, .summary-text * {
+  font-family: var(--font-serif-cn);
+}
+
+/* ============================================================
+   第六层：工具类
+   ============================================================ */
+.font-serif-cn {
+  font-family: var(--font-serif-cn) !important;
+}
+
+.font-ui {
+  font-family: var(--font-ui) !important;
+}
+
+.font-mono-cn {
+  font-family: var(--font-mono-cn) !important;
+}
+
+.text-body, .text-content, .text-paragraph {
+  font-family: var(--font-serif-cn) !important;
+}
+
+/* ============================================================
+   组件样式
+   ============================================================ */
+/* 文字选中高亮 */
+.selection-primary ::selection {
+  background-color: rgba(60, 140, 120, 0.25);
+  color: inherit;
+}
+
+/* 表单标签 */
+label {
+  font-family: var(--font-serif-cn);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+/* 必填标记 */
+.required::after {
+  content: " *";
+  color: var(--destructive);
+}
+
+/* 表单错误 */
+.form-error {
+  font-family: var(--font-serif-cn);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  color: var(--destructive);
+  animation: slideInTop 0.2s ease-out;
+}
+
+/* 加载动画 */
+.loading-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(1 0 0 / 20%),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes slideInTop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Focus 环 */
+.focus-ring {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* 滚动条 */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: oklch(0.85 0.02 180 / 0.3);
+  border-radius: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: oklch(0.75 0.02 180 / 0.5);
+}
+
+/* ============================================================
+   Markdown 内容样式
+   ============================================================ */
+.markdown-content, .markdown-body {
+  font-family: var(--font-serif-cn);
+  line-height: 1.8;
+}
+
+.markdown-content h1, .markdown-body h1 {
+  font-family: var(--font-serif-cn);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.75rem;
+  color: oklch(0.2 0.02 180);
+  line-height: 1.4;
+}
+
+.markdown-content h2, .markdown-body h2 {
+  font-family: var(--font-serif-cn);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: oklch(0.25 0.02 180);
+  line-height: 1.4;
+}
+
+.markdown-content h3, .markdown-body h3 {
+  font-family: var(--font-serif-cn);
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+  margin-bottom: 0.5rem;
+  color: oklch(0.3 0.02 180);
+  line-height: 1.4;
+}
+
+.markdown-content h4, .markdown-content h5, .markdown-content h6,
+.markdown-body h4, .markdown-body h5, .markdown-body h6 {
+  font-family: var(--font-serif-cn);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.markdown-content p, .markdown-body p {
+  font-family: var(--font-serif-cn);
+  margin-bottom: 0.75rem;
+  line-height: 1.8;
+}
+
+.markdown-content ul, .markdown-content ol,
+.markdown-body ul, .markdown-body ol {
+  font-family: var(--font-serif-cn);
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+
+.markdown-content li, .markdown-body li {
+  font-family: var(--font-serif-cn);
+  margin-bottom: 0.375rem;
+  line-height: 1.7;
+}
+
+.markdown-content strong, .markdown-body strong {
+  font-family: var(--font-serif-cn);
+  font-weight: 600;
+}
+
+.markdown-content em, .markdown-body em {
+  font-family: var(--font-serif-cn);
+  font-style: italic;
+}
+
+/* 代码块 - 等宽字体 */
+.markdown-content code, .markdown-body code {
+  font-family: var(--font-mono-cn);
+  background-color: oklch(0.95 0.01 180);
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+}
+
+.markdown-content pre, .markdown-body pre {
+  font-family: var(--font-mono-cn);
+  background-color: oklch(0.95 0.01 180);
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.markdown-content pre code, .markdown-body pre code {
+  font-family: var(--font-mono-cn);
+  background: none;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.markdown-content blockquote, .markdown-body blockquote {
+  font-family: var(--font-serif-cn);
+  border-left: 3px solid oklch(0.55 0.12 160);
+  padding-left: 1rem;
+  font-style: normal;
+  color: oklch(0.45 0.02 180);
+  margin: 0.75rem 0;
+  background: linear-gradient(to right, oklch(0.98 0.01 180), transparent);
+  padding: 0.75rem 1rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.markdown-content hr, .markdown-body hr {
+  border: none;
+  border-top: 1px solid oklch(0.9 0.01 180);
+  margin: 1rem 0;
+}
+
+.markdown-content a, .markdown-body a {
+  font-family: var(--font-serif-cn);
+  color: oklch(0.5 0.12 160);
+  text-decoration: underline;
+}
+
+.markdown-content a:hover, .markdown-body a:hover {
+  color: oklch(0.45 0.12 160);
+}
+
+.markdown-content table, .markdown-body table {
+  font-family: var(--font-serif-cn);
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+}
+
+.markdown-content th, .markdown-content td,
+.markdown-body th, .markdown-body td {
+  font-family: var(--font-serif-cn);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid oklch(0.9 0.01 180);
+}
+
+.markdown-content th, .markdown-body th {
+  font-family: var(--font-serif-cn);
+  font-weight: 600;
+  background: oklch(0.96 0.01 180);
+}
+
+/* ============================================================
+   聊天消息样式
+   ============================================================ */
+.chat-message, .message-bubble {
+  font-family: var(--font-serif-cn);
+}
+
+.chat-message p, .message-bubble p,
+.chat-message li, .message-bubble li {
+  font-family: var(--font-serif-cn);
+  line-height: 1.7;
+}
+
+/* ============================================================
+   法律引用样式
+   ============================================================ */
+.legal-reference, .legal-quote {
+  font-family: var(--font-serif-cn);
+  border-left: 3px solid oklch(0.55 0.12 160);
+  padding-left: 1rem;
+  margin: 1rem 0;
+  font-style: normal;
+  color: oklch(0.4 0.02 180);
+  background: linear-gradient(to right, oklch(0.98 0.01 180), transparent);
+  padding: 0.75rem 1rem;
+  border-radius: 0 4px 4px 0;
+}
+
+/* ============================================================
+   中文排版优化
+   ============================================================ */
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-mixed {
+  font-family: var(--font-serif-cn), var(--font-ui);
+  font-feature-settings: 'liga' 1, 'kern' 1;
+}
+
+/* ============================================================
+   禁用选中
+   ============================================================ */
+.no-select, .no-select *, nav, header {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+/* 内容区域允许选中 */
+.select-text, .select-text *, .content-area, .content-area *,
+.message-content, .message-content *, article, article * {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+
+/* ============================================================
+   打印样式
+   ============================================================ */
+@media print {
+  body {
+    font-family: var(--font-serif-cn) !important;
+    font-size: 12pt;
+    line-height: 1.8;
+  }
+  
+  h1, h2, h3 {
+    page-break-after: avoid;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+}
