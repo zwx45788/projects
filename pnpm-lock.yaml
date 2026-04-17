@@ -109,7 +109,7 @@ importers:
         version: 1.1.1(@types/react-dom@19.2.3(@types/react@19.2.10))(@types/react@19.2.10)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       coze-coding-dev-sdk:
         specifier: ^0.7.18
-        version: 0.7.18(openai@6.33.0(ws@8.19.0)(zod@4.3.6))(ws@8.19.0)
+        version: 0.7.18(openai@6.33.0(ws@8.19.0)(zod@3.23.8))(ws@8.19.0)
       date-fns:
         specifier: ^4.1.0
         version: 4.1.0
@@ -124,7 +124,7 @@ importers:
         version: 0.45.1(@types/pg@8.16.0)(pg@8.17.2)
       drizzle-zod:
         specifier: ^0.8.3
-        version: 0.8.3(drizzle-orm@0.45.1(@types/pg@8.16.0)(pg@8.17.2))(zod@4.3.6)
+        version: 0.8.3(drizzle-orm@0.45.1(@types/pg@8.16.0)(pg@8.17.2))(zod@3.23.8)
       embla-carousel-react:
         specifier: ^8.6.0
         version: 8.6.0(react@19.2.3)
@@ -183,8 +183,8 @@ importers:
         specifier: ^0.18.5
         version: 0.18.5
       zod:
-        specifier: ^4.3.5
-        version: 4.3.6
+        specifier: 3.23.8
+        version: 3.23.8
     devDependencies:
       '@react-dev-inspector/babel-plugin':
         specifier: ^2.0.1
@@ -6414,6 +6414,9 @@ packages:
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
 
+  zod@3.23.8:
+    resolution: {integrity: sha512-XBx9AXhXktjUqnepgTiE5flcKIYWi/rme0Eaj+5Y0lftuGBq+jyRu/md4WnuxqgP1ubdpNCsYEYPxrzVHD8d6g==}
+
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
@@ -7680,7 +7683,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@langchain/core@1.1.39(openai@6.33.0(ws@8.19.0)(zod@4.3.6))(ws@8.19.0)':
+  '@langchain/core@1.1.39(openai@6.33.0(ws@8.19.0)(zod@3.23.8))(ws@8.19.0)':
     dependencies:
       '@cfworker/json-schema': 4.1.1
       '@standard-schema/spec': 1.1.0
@@ -7688,7 +7691,7 @@ snapshots:
       camelcase: 6.3.0
       decamelize: 1.2.0
       js-tiktoken: 1.0.21
-      langsmith: 0.5.16(openai@6.33.0(ws@8.19.0)(zod@4.3.6))(ws@8.19.0)
+      langsmith: 0.5.16(openai@6.33.0(ws@8.19.0)(zod@3.23.8))(ws@8.19.0)
       mustache: 4.2.0
       p-queue: 6.6.2
       uuid: 11.1.0
@@ -7700,9 +7703,9 @@ snapshots:
       - openai
       - ws
 
-  '@langchain/openai@1.4.2(@langchain/core@1.1.39(openai@6.33.0(ws@8.19.0)(zod@4.3.6))(ws@8.19.0))(ws@8.19.0)':
+  '@langchain/openai@1.4.2(@langchain/core@1.1.39(openai@6.33.0(ws@8.19.0)(zod@3.23.8))(ws@8.19.0))(ws@8.19.0)':
     dependencies:
-      '@langchain/core': 1.1.39(openai@6.33.0(ws@8.19.0)(zod@4.3.6))(ws@8.19.0)
+      '@langchain/core': 1.1.39(openai@6.33.0(ws@8.19.0)(zod@3.23.8))(ws@8.19.0)
       js-tiktoken: 1.0.21
       openai: 6.33.0(ws@8.19.0)(zod@4.3.6)
       zod: 4.3.6
@@ -9843,10 +9846,10 @@ snapshots:
     optionalDependencies:
       typescript: 5.9.3
 
-  coze-coding-dev-sdk@0.7.18(openai@6.33.0(ws@8.19.0)(zod@4.3.6))(ws@8.19.0):
+  coze-coding-dev-sdk@0.7.18(openai@6.33.0(ws@8.19.0)(zod@3.23.8))(ws@8.19.0):
     dependencies:
-      '@langchain/core': 1.1.39(openai@6.33.0(ws@8.19.0)(zod@4.3.6))(ws@8.19.0)
-      '@langchain/openai': 1.4.2(@langchain/core@1.1.39(openai@6.33.0(ws@8.19.0)(zod@4.3.6))(ws@8.19.0))(ws@8.19.0)
+      '@langchain/core': 1.1.39(openai@6.33.0(ws@8.19.0)(zod@3.23.8))(ws@8.19.0)
+      '@langchain/openai': 1.4.2(@langchain/core@1.1.39(openai@6.33.0(ws@8.19.0)(zod@3.23.8))(ws@8.19.0))(ws@8.19.0)
       '@supabase/supabase-js': 2.95.3
       axios: 1.14.0
       pg: 8.17.2
@@ -10038,10 +10041,10 @@ snapshots:
       '@types/pg': 8.16.0
       pg: 8.17.2
 
-  drizzle-zod@0.8.3(drizzle-orm@0.45.1(@types/pg@8.16.0)(pg@8.17.2))(zod@4.3.6):
+  drizzle-zod@0.8.3(drizzle-orm@0.45.1(@types/pg@8.16.0)(pg@8.17.2))(zod@3.23.8):
     dependencies:
       drizzle-orm: 0.45.1(@types/pg@8.16.0)(pg@8.17.2)
-      zod: 4.3.6
+      zod: 3.23.8
 
   dunder-proto@1.0.1:
     dependencies:
@@ -11245,7 +11248,7 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  langsmith@0.5.16(openai@6.33.0(ws@8.19.0)(zod@4.3.6))(ws@8.19.0):
+  langsmith@0.5.16(openai@6.33.0(ws@8.19.0)(zod@3.23.8))(ws@8.19.0):
     dependencies:
       chalk: 5.6.2
       console-table-printer: 2.15.0
@@ -11253,7 +11256,7 @@ snapshots:
       semver: 7.7.4
       uuid: 10.0.0
     optionalDependencies:
-      openai: 6.33.0(ws@8.19.0)(zod@4.3.6)
+      openai: 6.33.0(ws@8.19.0)(zod@3.23.8)
       ws: 8.19.0
 
   language-subtag-registry@0.3.23: {}
@@ -11943,6 +11946,12 @@ snapshots:
       define-lazy-prop: 2.0.0
       is-docker: 2.2.1
       is-wsl: 2.2.0
+
+  openai@6.33.0(ws@8.19.0)(zod@3.23.8):
+    optionalDependencies:
+      ws: 8.19.0
+      zod: 3.23.8
+    optional: true
 
   openai@6.33.0(ws@8.19.0)(zod@4.3.6):
     optionalDependencies:
@@ -13421,6 +13430,8 @@ snapshots:
   zod-validation-error@4.0.2(zod@4.3.6):
     dependencies:
       zod: 4.3.6
+
+  zod@3.23.8: {}
 
   zod@3.25.76: {}
 

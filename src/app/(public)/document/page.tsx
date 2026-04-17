@@ -156,10 +156,12 @@ export default function DocumentPage() {
   };
 
   const generateDocument = async (data: FormData) => {
+    console.log('[Document] Starting document generation...');
     setIsGenerating(true);
     setGeneratedDocument(null);
 
     try {
+      console.log('[Document] Sending request to /api/document/generate');
       const response = await fetch('/api/document/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -169,7 +171,9 @@ export default function DocumentPage() {
         }),
       });
 
+      console.log('[Document] Response status:', response.status);
       const result = await response.json();
+      console.log('[Document] Response:', JSON.stringify(result, null, 2));
       
       if (result.success && result.data?.document) {
         setGeneratedDocument(result.data.document);
@@ -237,6 +241,7 @@ ${data.defendantAddress.split('市')[0]}人民法院
   };
 
   const onSubmit = (data: FormData) => {
+    console.log('[Document] Form submitted, data:', JSON.stringify(data, null, 2));
     generateDocument(data);
   };
 
@@ -579,6 +584,7 @@ ${data.defendantAddress.split('市')[0]}人民法院
                       type="submit" 
                       className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700"
                       disabled={isGenerating}
+                      onClick={() => console.log('[Document] Button clicked, isGenerating:', isGenerating)}
                     >
                       {isGenerating ? (
                         <>
