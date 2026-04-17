@@ -171,14 +171,14 @@ export default function DocumentPage() {
 
       const result = await response.json();
       
-      if (result.success) {
-        setGeneratedDocument(result.document);
+      if (result.success && result.data?.document) {
+        setGeneratedDocument(result.data.document);
         toast.success('文书生成成功');
       } else {
         // 如果 API 失败，使用模板生成
         const doc = generateTemplateDocument(data);
         setGeneratedDocument(doc);
-        toast.success('文书已生成');
+        toast.success('文书已生成（模板）');
       }
     } catch {
       // 网络错误时使用模板

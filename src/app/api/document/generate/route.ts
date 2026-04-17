@@ -317,11 +317,69 @@ function getDocumentTemplate(documentType?: string): {
   }
 }
 
+// 解析前端发送的数据格式
+interface FrontendData {
+  type?: string;
+  data?: {
+    plaintiffName?: string;
+    plaintiffIdCard?: string;
+    plaintiffPhone?: string;
+    plaintiffAddress?: string;
+    defendantName?: string;
+    defendantIdCard?: string;
+    defendantPhone?: string;
+    defendantAddress?: string;
+    caseType?: string;
+    unpaidAmount?: string;
+    unpaidMonths?: string;
+    workStartDate?: string;
+    unpaidStartDate?: string;
+    facts?: string;
+    claims?: string;
+    evidence?: string;
+  };
+}
+
+// 标准化数据字段
+function normalizeData(body: FrontendData): GenerateRequest {
+  // 处理前端发送的嵌套格式 { type, data: {...} }
+  if (body.data) {
+    const d = body.data;
+    // 根据type确定documentType
+    let documentType: 'civil_complaint' | 'support_prosecution' | 'labor_dispute' | undefined;
+    if (body.type === '支持起诉申请书') {
+      documentType = 'support_prosecution';
+    } else if (body.type === '劳动争议仲裁申请书') {
+      documentType = 'labor_dispute';
+    } else {
+      documentType = 'civil_complaint';
+    }
+    
+    return {
+      name: d.plaintiffName || '',
+      phone: d.plaintiffPhone || '',
+      companyName: d.defendantName || '',
+      owedAmount: d.unpaidAmount || '',
+      workPeriod: d.workStartDate ? `${d.workStartDate} 至 ${d.unpaidStartDate || '今'}` : '',
+      hasContract: d.plaintiffIdCard ? '有' : '不详',
+      hasEvidence: d.evidence ? '有' : '不详',
+      description: `${d.caseType || '劳动争议'}\n事实：${d.facts || ''}\n诉求：${d.claims || ''}`,
+      documentType,
+    };
+  }
+  
+  // 处理直接格式
+  return body as unknown as GenerateRequest;
+}
+
 // 生成文书
 export async function POST(request: NextRequest) {
   try {
-    const body: GenerateRequest = await request.json();
-    const { name, phone, companyName, owedAmount, workPeriod, hasContract, hasEvidence, description, documentType } = body;
+    const body: FrontendData = await request.json();
+    
+    // 标准化数据
+    const normalizedBody = normalizeData(body);
+    const { name, phone, companyName, owedAmount, workPeriod, hasContract, hasEvidence, description, documentType } = normalizedBody;
 
     // 验证必填字段
     if (!name || !companyName || !owedAmount) {
@@ -332,7 +390,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 推断案件分类并获取相关案例
-    const category = inferCategory(body);
+    const category = inferCategory(normalizedBody);
     const relatedCases = await getRelatedCases(category);
 
     // 获取文书模板
