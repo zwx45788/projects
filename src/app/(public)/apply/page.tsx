@@ -126,35 +126,35 @@ export default function ApplyPage() {
           applicant_phone: data.phone,
           applicant_id_card: data.idCard,
           applicant_address: data.address,
-          application_type: 'support', // 支持起诉
+          application_type: 'support',
           case_brief: data.caseDescription,
           defendant_name: data.defendantName,
           defendant_address: data.defendantAddress,
+          defendant_contact: data.defendantContact || null,
+          case_type: data.caseType,
           unpaid_amount: data.unpaidAmount,
           unpaid_months: data.unpaidMonths,
+          evidence_list: data.evidenceList || null,
         }),
       });
-      
+
       const result = await res.json();
-      
-      if (result.success) {
-        const appNumber = `SQ${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}${String(Date.now()).slice(-6)}`;
-        setApplicationNumber(appNumber);
+
+      if (result.success && result.data) {
+        setApplicationNumber(
+          (result.data.application_number as string | undefined) ?? '',
+        );
         setSubmitSuccess(true);
         toast.success('申请提交成功');
       } else {
-        // 即使 API 失败，也显示成功（降级处理）
-        const appNumber = `SQ${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}${String(Date.now()).slice(-6)}`;
-        setApplicationNumber(appNumber);
-        setSubmitSuccess(true);
-        toast.success('申请已提交');
+        const msg =
+          typeof result.error === 'string'
+            ? result.error
+            : '提交失败，请检查填写项或稍后重试';
+        toast.error(msg);
       }
     } catch {
-      // 网络错误时降级处理
-      const appNumber = `SQ${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}${String(Date.now()).slice(-6)}`;
-      setApplicationNumber(appNumber);
-      setSubmitSuccess(true);
-      toast.success('申请已提交');
+      toast.error('网络错误，请稍后重试');
     } finally {
       setIsSubmitting(false);
     }

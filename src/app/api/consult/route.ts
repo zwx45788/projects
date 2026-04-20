@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { LLMClient, Config, HeaderUtils, Message } from 'coze-coding-dev-sdk';
 import { S3Storage } from 'coze-coding-dev-sdk';
+import * as XLSX from 'xlsx';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
 
 // 知识库 Excel 文件的存储 key（上传后返回的 key）
@@ -28,15 +29,13 @@ const CACHE_TTL = 60 * 60 * 1000; // 1小时
 // 简单解析 Excel 数据（提取问答对）
 async function parseExcelContent(buffer: Buffer): Promise<string> {
   try {
-    // 尝试使用 xlsx 库解析
-    const XLSX = require('xlsx');
     const workbook = XLSX.read(buffer, { type: 'buffer' });
-    
-    let allQAs: string[] = [];
-    
+
+    const allQAs: string[] = [];
+
     for (const sheetName of workbook.SheetNames) {
       const sheet = workbook.Sheets[sheetName];
-      const data = XLSX.utils.sheet_to_json(sheet, { header: 1 }) as any[][];
+      const data = XLSX.utils.sheet_to_json(sheet, { header: 1 }) as Array<Array<unknown>>;
       
       // 假设第一行是标题，从第二行开始是数据
       for (let i = 1; i < data.length; i++) {
@@ -226,7 +225,7 @@ export async function POST(request: NextRequest) {
               // 检查 controller 状态，避免 "Controller is already closed" 错误
               try {
                 controller.enqueue(encoder.encode(data));
-              } catch (enqueueError) {
+              } catch {
                 // Controller 已关闭，用户可能中断了请求
                 break;
               }

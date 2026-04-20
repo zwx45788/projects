@@ -77,7 +77,7 @@ function parseMarkdownFile(content: string): CaseData | null {
 }
 
 // 加载知识库
-export async function POST(request: NextRequest) {
+export async function POST() {
   try {
     const supabase = getSupabaseClient();
     

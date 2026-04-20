@@ -96,8 +96,6 @@ export default function DocumentPage() {
   const [generatedDocument, setGeneratedDocument] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
-  const [formProgress, setFormProgress] = useState(0);
-
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -128,10 +126,6 @@ export default function DocumentPage() {
     const filledFields = fields.filter(v => v && v.toString().length > 0).length;
     return Math.round((filledFields / fields.length) * 100);
   };
-
-  useState(() => {
-    setFormProgress(calculateProgress());
-  });
 
   const handleCopy = async () => {
     if (generatedDocument) {
@@ -309,7 +303,7 @@ ${data.defendantAddress.split('市')[0]}人民法院
                     <CardDescription>请填写真实有效的案件信息</CardDescription>
                   </div>
                 </div>
-                {formProgress > 0 && (
+                {calculateProgress() > 0 && (
                   <div className="mt-4">
                     <div className="flex items-center justify-between text-sm text-muted-foreground">
                       <span>填写进度</span>
@@ -543,6 +537,24 @@ ${data.defendantAddress.split('市')[0]}人民法院
                         事实与理由
                       </h3>
                       
+                      <FormField
+                        control={form.control}
+                        name="claims"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>诉讼请求</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="如：请求判令被告支付拖欠工资50000元及经济补偿金" 
+                                className="min-h-[80px]" 
+                                {...field} 
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
                       <FormField
                         control={form.control}
                         name="facts"

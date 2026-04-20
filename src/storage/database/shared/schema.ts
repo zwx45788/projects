@@ -21,6 +21,7 @@ export const reports = pgTable(
     worker_count: integer("worker_count"),
     description: text("description"),
     evidence: text("evidence"), // JSON string for evidence files
+    report_number: varchar("report_number", { length: 32 }),
     status: varchar("status", { length: 20 }).notNull().default("pending"),
     created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updated_at: timestamp("updated_at", { withTimezone: true }),
@@ -41,6 +42,7 @@ export const applications = pgTable(
     applicant_phone: varchar("applicant_phone", { length: 20 }).notNull(),
     applicant_id_card: varchar("applicant_id_card", { length: 18 }),
     application_type: varchar("application_type", { length: 50 }).notNull(), // support_prosecution, legal_aid
+    application_number: varchar("application_number", { length: 32 }),
     case_brief: text("case_brief"),
     owed_amount: numeric("owed_amount", { precision: 12, scale: 2 }),
     supporting_documents: text("supporting_documents"), // JSON string

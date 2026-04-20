@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { LLMClient } from 'coze-coding-dev-sdk';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
 import { uploadDocument } from '@/storage/s3-storage';
+import { DocumentGenerateBodySchema, jsonValidationError } from '@/lib/api-contracts';
 
 // 使用 Node.js runtime
 export const runtime = 'nodejs';
@@ -354,20 +355,33 @@ function normalizeData(body: FrontendData): GenerateRequest {
     } else {
       documentType = 'civil_complaint';
     }
-    
+
+    const description = [
+      `案由：${d.caseType || '劳动争议'}`,
+      `原告住所：${d.plaintiffAddress || '不详'}`,
+      `原告身份证号：${d.plaintiffIdCard || '不详'}`,
+      `被告住所：${d.defendantAddress || '不详'}`,
+      `被告联系电话：${d.defendantPhone || '不详'}`,
+      `被告证件/统一社会信用代码（如有）：${d.defendantIdCard || '不详'}`,
+      `欠薪月数：${d.unpaidMonths || '不详'}`,
+      `事实经过：${d.facts || ''}`,
+      `诉讼请求：${d.claims || ''}`,
+      `证据与材料说明：${d.evidence || '无'}`,
+    ].join('\n');
+
     return {
       name: d.plaintiffName || '',
       phone: d.plaintiffPhone || '',
       companyName: d.defendantName || '',
       owedAmount: d.unpaidAmount || '',
       workPeriod: d.workStartDate ? `${d.workStartDate} 至 ${d.unpaidStartDate || '今'}` : '',
-      hasContract: d.plaintiffIdCard ? '有' : '不详',
-      hasEvidence: d.evidence ? '有' : '不详',
-      description: `${d.caseType || '劳动争议'}\n事实：${d.facts || ''}\n诉求：${d.claims || ''}`,
+      hasContract: '以事实描述为准（表单未单独勾选是否签订书面劳动合同）',
+      hasEvidence: d.evidence && d.evidence.trim() ? `有：${d.evidence.trim()}` : '不详',
+      description,
       documentType,
     };
   }
-  
+
   // 处理直接格式
   return body as unknown as GenerateRequest;
 }
@@ -375,8 +389,13 @@ function normalizeData(body: FrontendData): GenerateRequest {
 // 生成文书
 export async function POST(request: NextRequest) {
   try {
-    const body: FrontendData = await request.json();
-    
+    const raw = await request.json();
+    const parsed = DocumentGenerateBodySchema.safeParse(raw);
+    if (!parsed.success) {
+      return jsonValidationError(parsed.error);
+    }
+    const body = parsed.data as FrontendData;
+
     // 标准化数据
     const normalizedBody = normalizeData(body);
     const { name, phone, companyName, owedAmount, workPeriod, hasContract, hasEvidence, description, documentType } = normalizedBody;

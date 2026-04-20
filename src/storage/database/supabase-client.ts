@@ -1,4 +1,6 @@
+import { execSync } from 'child_process';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import dotenv from 'dotenv';
 
 // 不使用缓存标志，确保每次都检查最新环境变量
 interface SupabaseCredentials {
@@ -9,7 +11,6 @@ interface SupabaseCredentials {
 
 function loadEnvFromCoze(): void {
   try {
-    const { execSync } = require('child_process');
     const pythonCode = `
 import os
 import sys
@@ -68,7 +69,7 @@ function ensureEnvLoaded(): void {
   // 尝试从 .env 加载（开发环境）
   if (!process.env.COZE_SUPABASE_URL || !process.env.COZE_SUPABASE_ANON_KEY) {
     try {
-      require('dotenv').config();
+      dotenv.config();
     } catch {
       // dotenv not available
     }

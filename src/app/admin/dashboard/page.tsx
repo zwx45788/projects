@@ -52,8 +52,12 @@ interface Document {
 }
 
 interface Consultation {
-  id: number; session_id: string; messages: any;
-  status: string; created_at: string; updated_at: string;
+  id: number;
+  session_id: string;
+  messages: unknown;
+  status: string;
+  created_at: string;
+  updated_at: string;
 }
 
 interface DashboardStats {
@@ -107,7 +111,7 @@ export default function AdminDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
 
   // 编辑弹窗
-  const [editingItem, setEditingItem] = useState<any>(null);
+  const [editingItem, setEditingItem] = useState<Partial<Announcement> | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
   // 新建公告
@@ -838,16 +842,16 @@ export default function AdminDashboard() {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>标题</Label>
-              <Input value={editingItem?.title || ''} onChange={(e) => setEditingItem({ ...editingItem, title: e.target.value })} placeholder="输入公告标题" />
+              <Input value={editingItem?.title || ''} onChange={(e) => setEditingItem((prev) => ({ ...(prev ?? {}), title: e.target.value }))} placeholder="输入公告标题" />
             </div>
             <div className="space-y-2">
               <Label>内容</Label>
-              <Textarea value={editingItem?.content || ''} onChange={(e) => setEditingItem({ ...editingItem, content: e.target.value })} placeholder="输入公告内容" rows={5} />
+              <Textarea value={editingItem?.content || ''} onChange={(e) => setEditingItem((prev) => ({ ...(prev ?? {}), content: e.target.value }))} placeholder="输入公告内容" rows={5} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>分类</Label>
-                <Select value={editingItem?.category || '平台公告'} onValueChange={(v) => setEditingItem({ ...editingItem, category: v })}>
+                <Select value={editingItem?.category || '平台公告'} onValueChange={(v) => setEditingItem((prev) => ({ ...(prev ?? {}), category: v }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {categories.filter(c => c !== '全部').map((c) => (<SelectItem key={c} value={c}>{c}</SelectItem>))}
@@ -856,20 +860,20 @@ export default function AdminDashboard() {
               </div>
               <div className="space-y-2">
                 <Label>图片URL</Label>
-                <Input value={editingItem?.image_url || ''} onChange={(e) => setEditingItem({ ...editingItem, image_url: e.target.value })} placeholder="Banner图片URL（可选）" />
+                <Input value={editingItem?.image_url || ''} onChange={(e) => setEditingItem((prev) => ({ ...(prev ?? {}), image_url: e.target.value }))} placeholder="Banner图片URL（可选）" />
               </div>
             </div>
             <div className="flex gap-6">
               <div className="flex items-center gap-2">
-                <Switch checked={editingItem?.is_published || false} onCheckedChange={(v) => setEditingItem({ ...editingItem, is_published: v })} />
+                <Switch checked={editingItem?.is_published || false} onCheckedChange={(v) => setEditingItem((prev) => ({ ...(prev ?? {}), is_published: v }))} />
                 <Label>发布</Label>
               </div>
               <div className="flex items-center gap-2">
-                <Switch checked={editingItem?.is_top || false} onCheckedChange={(v) => setEditingItem({ ...editingItem, is_top: v })} />
+                <Switch checked={editingItem?.is_top || false} onCheckedChange={(v) => setEditingItem((prev) => ({ ...(prev ?? {}), is_top: v }))} />
                 <Label>置顶</Label>
               </div>
               <div className="flex items-center gap-2">
-                <Switch checked={editingItem?.is_banner || false} onCheckedChange={(v) => setEditingItem({ ...editingItem, is_banner: v })} />
+                <Switch checked={editingItem?.is_banner || false} onCheckedChange={(v) => setEditingItem((prev) => ({ ...(prev ?? {}), is_banner: v }))} />
                 <Label>轮播</Label>
               </div>
             </div>

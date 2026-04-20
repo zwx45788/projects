@@ -1,79 +1,113 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { PoolClient } from 'pg';
 import { pool } from '@/storage/database/pg-pool';
+import {
+  ReportCreateSchema,
+  augmentReportDescription,
+  evidenceForStorage,
+  generateReportNumber,
+  jsonValidationError,
+} from '@/lib/api-contracts';
+
+let reportsHasReportNumberColumn: boolean | null = null;
+
+async function tableHasReportNumber(client: PoolClient): Promise<boolean> {
+  if (reportsHasReportNumberColumn !== null) return reportsHasReportNumberColumn;
+  const r = await client.query<{ exists: boolean }>(
+    `SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'reports' AND column_name = 'report_number'
+    ) AS exists`,
+  );
+  reportsHasReportNumberColumn = Boolean(r.rows[0]?.exists);
+  return reportsHasReportNumberColumn;
+}
 
 // 创建线索 (公开API)
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
-    // 兼容驼峰和下划线命名
-    const name = body.name;
-    const phone = body.phone;
-    const idCard = body.idCard || body.id_card;
-    const companyName = body.companyName || body.company_name;
-    const companyAddress = body.companyAddress || body.company_address;
-    const owedAmount = body.owedAmount ?? body.owed_amount;
-    const owedMonths = body.owedMonths ?? body.owed_months;
-    const workerCount = body.workerCount ?? body.worker_count;
-    const description = body.description;
-    const evidence = body.evidence;
-    const hasEvidence = body.hasEvidence;
-
-    // 基本验证
-    if (!name || !phone || !companyName) {
-      return NextResponse.json(
-        { success: false, error: '姓名、手机号和公司名称不能为空' },
-        { status: 400 }
-      );
+    const parsed = ReportCreateSchema.safeParse(body);
+    if (!parsed.success) {
+      return jsonValidationError(parsed.error);
     }
+    const row = parsed.data;
 
-    // 手机号格式验证
-    if (!/^1[3-9]\d{9}$/.test(phone)) {
-      return NextResponse.json(
-        { success: false, error: '请输入正确的手机号码' },
-        { status: 400 }
-      );
-    }
+    const reportNumber = generateReportNumber();
+    const description = augmentReportDescription(row.description, row);
+    const evidence = evidenceForStorage(row);
+
+    const owedAmountNum =
+      typeof row.owed_amount === 'number'
+        ? row.owed_amount
+        : parseFloat(String(row.owed_amount ?? '0').replace(/,/g, '')) || 0;
+    const owedMonthsNum =
+      typeof row.owed_months === 'number'
+        ? row.owed_months
+        : parseInt(String(row.owed_months ?? '1'), 10) || 1;
+    const workerCountNum =
+      typeof row.worker_count === 'number'
+        ? row.worker_count
+        : parseInt(String(row.worker_count ?? '1'), 10) || 1;
 
     const client = await pool.connect();
     try {
-      // 生成线索编号
-      const now = new Date();
-      const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
-      const randomNum = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-      const reportNumber = `XC${dateStr}${randomNum}`;
+      const hasReportNumber = await tableHasReportNumber(client);
 
-      // 插入数据库
-      const result = await client.query(
-        `INSERT INTO reports (
-          name, phone, id_card, company_name, company_address,
-          owed_amount, owed_months, worker_count, description, evidence,
-          status, source
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-        RETURNING id, name, phone, company_name, owed_amount, status, created_at`,
-        [
-          name,
-          phone,
-          idCard || null,
-          companyName,
-          companyAddress || null,
-          owedAmount || 0,
-          owedMonths || 1,
-          workerCount || 1,
-          description || null,
-          hasEvidence ? evidence : null,
-          'pending',
-          '自主填报',
-        ]
-      );
+      const baseValues = [
+        row.name,
+        row.phone,
+        row.id_card || null,
+        row.company_name,
+        row.company_address || null,
+        owedAmountNum,
+        owedMonthsNum,
+        workerCountNum,
+        description || null,
+        evidence,
+        'pending',
+        '自主填报',
+      ];
 
-      const report = result.rows[0];
+      let result;
+      if (hasReportNumber) {
+        result = await client.query(
+          `INSERT INTO reports (
+            name, phone, id_card, company_name, company_address,
+            owed_amount, owed_months, worker_count, description, evidence,
+            status, source, report_number
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+          RETURNING id, name, phone, company_name, owed_amount, status, created_at, report_number`,
+          [...baseValues, reportNumber],
+        );
+      } else {
+        result = await client.query(
+          `INSERT INTO reports (
+            name, phone, id_card, company_name, company_address,
+            owed_amount, owed_months, worker_count, description, evidence,
+            status, source
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+          RETURNING id, name, phone, company_name, owed_amount, status, created_at`,
+          baseValues,
+        );
+      }
+
+      const report = result.rows[0] as {
+        id: number;
+        name: string;
+        phone: string;
+        company_name: string;
+        owed_amount: unknown;
+        status: string;
+        created_at: Date;
+        report_number?: string;
+      };
 
       return NextResponse.json({
         success: true,
         data: {
           id: report.id,
-          reportNumber,
+          reportNumber: report.report_number ?? reportNumber,
           name: report.name,
           phone: report.phone,
           companyName: report.company_name,
@@ -89,8 +123,8 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('提交线索失败:', error);
     return NextResponse.json(
-      { success: false, error: '提交失败，请稍后重试' },
-      { status: 500 }
+      { success: false, error: '提交失败，请稍后重试', code: 'REPORT_INSERT_FAILED' },
+      { status: 500 },
     );
   }
 }
@@ -102,22 +136,31 @@ export async function GET(request: NextRequest) {
     const phone = searchParams.get('phone');
     const reportNumber = searchParams.get('reportNumber');
 
-    // 至少需要一个查询条件
     if (!phone && !reportNumber) {
       return NextResponse.json(
-        { success: false, error: '请提供手机号或线索编号' },
-        { status: 400 }
+        { success: false, error: '请提供手机号或线索编号', code: 'REPORT_QUERY_MISSING' },
+        { status: 400 },
       );
     }
 
     const client = await pool.connect();
     try {
+      const hasReportNumber = await tableHasReportNumber(client);
+
       let query = `
         SELECT id, name, company_name, owed_amount, status, created_at, updated_at
         FROM reports
         WHERE 1=1
       `;
-      const params: (string | null)[] = [];
+      if (hasReportNumber) {
+        query = `
+          SELECT id, name, company_name, owed_amount, status, created_at, updated_at, report_number
+          FROM reports
+          WHERE 1=1
+        `;
+      }
+
+      const params: string[] = [];
       let paramIndex = 1;
 
       if (phone) {
@@ -127,19 +170,27 @@ export async function GET(request: NextRequest) {
       }
 
       if (reportNumber) {
-        query += ` AND id::TEXT LIKE $${paramIndex}`;
-        params.push(`%${reportNumber}%`);
-        paramIndex++;
+        if (hasReportNumber) {
+          query += ` AND report_number = $${paramIndex}`;
+          params.push(reportNumber);
+          paramIndex++;
+        } else {
+          return NextResponse.json({
+            success: false,
+            error:
+              '当前库未启用 report_number 列，请使用手机号查询，或执行 scripts/sql/001_report_and_application_numbers.sql',
+            code: 'REPORT_NUMBER_QUERY_UNAVAILABLE',
+          }, { status: 400 });
+        }
       }
 
       query += ' ORDER BY created_at DESC';
 
       const result = await client.query(query, params);
 
-      // 姓名脱敏
-      const reports = result.rows.map((row) => ({
-        ...row,
-        name: row.name ? `${row.name[0]}**` : null,
+      const reports = result.rows.map((r) => ({
+        ...r,
+        name: r.name ? `${String(r.name)[0]}**` : null,
       }));
 
       return NextResponse.json({
@@ -152,8 +203,8 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('查询线索失败:', error);
     return NextResponse.json(
-      { success: false, error: '查询失败' },
-      { status: 500 }
+      { success: false, error: '查询失败', code: 'REPORT_QUERY_FAILED' },
+      { status: 500 },
     );
   }
 }

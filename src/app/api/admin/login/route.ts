@@ -69,9 +69,10 @@ export async function POST(request: NextRequest) {
     try {
       client = getSupabaseClient();
       console.log('[login] Supabase client initialized');
-    } catch (envError: any) {
-      console.error('[login] Failed to initialize Supabase client:', envError?.message || envError);
-      supabaseInitError = envError?.message || '初始化失败';
+    } catch (envError: unknown) {
+      const msg = envError instanceof Error ? envError.message : String(envError);
+      console.error('[login] Failed to initialize Supabase client:', msg);
+      supabaseInitError = msg || '初始化失败';
       // 继续使用本地验证模式
     }
     
@@ -100,7 +101,7 @@ export async function POST(request: NextRequest) {
                 .from('admins')
                 .update({ last_login: new Date().toISOString() })
                 .eq('id', data.id);
-            } catch (e) {
+            } catch {
               // 忽略更新错误
             }
 
@@ -145,7 +146,7 @@ export async function POST(request: NextRequest) {
           const defaultPassword = 'huxin2026';
           const hashedDefaultPassword = hashPassword(defaultPassword);
           
-          let insertError: any = null;
+          let insertError: unknown = null;
           try {
             const upsertResult = await client
               .from('admins')
@@ -163,7 +164,8 @@ export async function POST(request: NextRequest) {
             insertError = e;
           }
           
-          if (!insertError || insertError?.message?.includes('duplicate') || insertError?.code === '23505') {
+          const insErr = insertError as { message?: string; code?: string } | null;
+          if (!insertError || insErr?.message?.includes('duplicate') || insErr?.code === '23505') {
             // 创建成功或已存在，检查密码
             if (password === defaultPassword) {
               console.log('[login] First-time login, creating admin');
@@ -204,12 +206,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '密码错误' }, { status: 401 });
     }
     
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[login] Fatal error:', error);
     
     // 最后的降级方案：使用默认密码
     try {
-      const body = await request.json().catch(() => ({}));
+      const body = (await request.json().catch(() => ({}))) as { password?: string };
       if (body.password === 'huxin2026') {
         console.log('[login] Emergency fallback - login successful');
         const token = generateToken();
@@ -225,14 +227,14 @@ export async function POST(request: NextRequest) {
     console.log('[login] Login failed completely');
     return NextResponse.json({ 
       error: '服务器错误',
-      details: error?.message || '未知错误',
+      details: error instanceof Error ? error.message : '未知错误',
       supabaseInitError: supabaseInitError || null
     }, { status: 500 });
   }
 }
 
 // DELETE - 退出登录
-export async function DELETE(request: NextRequest) {
+export async function DELETE() {
   console.log('[login] DELETE request (logout)');
   const response = NextResponse.json({ success: true });
   

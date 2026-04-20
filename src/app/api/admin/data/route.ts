@@ -7,9 +7,20 @@ function isAuthenticated(request: NextRequest): boolean {
   return !!token;
 }
 
+type SupabaseQueryResult = {
+  data: unknown;
+  error: { message?: string } | null;
+  count?: number | null;
+};
+
+function errMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return String(err);
+}
+
 // 安全的数据库查询，带错误处理
 async function safeQuery<T>(
-  queryFn: () => any
+  queryFn: () => PromiseLike<SupabaseQueryResult>,
 ): Promise<{ data: T | null; error: string | null }> {
   try {
     const result = await queryFn();
@@ -18,16 +29,14 @@ async function safeQuery<T>(
       return { data: null, error: result.error.message || '查询失败' };
     }
     return { data: result.data as T, error: null };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('查询异常:', err);
-    return { data: null, error: err?.message || '查询异常' };
+    return { data: null, error: errMessage(err) || '查询异常' };
   }
 }
 
 // 安全的计数查询
-async function safeCount(
-  queryFn: () => any
-): Promise<number> {
+async function safeCount(queryFn: () => PromiseLike<SupabaseQueryResult>): Promise<number> {
   try {
     const result = await queryFn();
     if (result.error) {
@@ -35,10 +44,16 @@ async function safeCount(
       return 0;
     }
     return result.count || 0;
-  } catch (err) {
+  } catch (err: unknown) {
     console.error('计数异常:', err);
     return 0;
   }
+}
+
+interface CaseRow {
+  amount?: string | null;
+  case_type?: string | null;
+  created_at?: string | null;
 }
 
 export async function GET(request: NextRequest) {
@@ -53,18 +68,17 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get('type') || 'all';
   const page = parseInt(searchParams.get('page') || '1');
   const pageSize = parseInt(searchParams.get('pageSize') || '20');
-  const status = searchParams.get('status');
   const offset = (page - 1) * pageSize;
 
   let client;
   try {
     client = getSupabaseClient();
     console.log('[admin/data] Supabase client initialized');
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[admin/data] Failed to initialize Supabase client:', err);
     return NextResponse.json({ 
       error: '数据库连接失败', 
-      details: err?.message || '初始化失败',
+      details: errMessage(err) || '初始化失败',
       stats: { reports: 0, applications: 0, documents: 0, consultations: 0 }
     }, { status: 500 });
   }
@@ -90,8 +104,8 @@ export async function GET(request: NextRequest) {
       ]);
 
       // 获取案件统计
-      const casesResult = await safeQuery<any[]>(
-        () => client!.from('cases').select('amount, case_type, created_at')
+      const casesResult = await safeQuery<CaseRow[]>(
+        () => client!.from('cases').select('amount, case_type, created_at'),
       );
       
       const casesData = casesResult.data || [];
@@ -100,11 +114,14 @@ export async function GET(request: NextRequest) {
         errors.push('案件统计: ' + casesResult.error);
       }
 
-      const casesArray = Array.isArray(casesData) ? casesData : [];
-      const totalAmount = casesArray.reduce((sum: number, c: any) => sum + parseFloat(c.amount || '0'), 0);
-      
+      const casesArray: CaseRow[] = Array.isArray(casesData) ? casesData : [];
+      const totalAmount = casesArray.reduce(
+        (sum, c) => sum + parseFloat(String(c.amount ?? '0')),
+        0,
+      );
+
       const caseTypeDistribution: Record<string, number> = {};
-      casesArray.forEach((c: any) => {
+      casesArray.forEach((c) => {
         if (c.case_type) {
           caseTypeDistribution[c.case_type] = (caseTypeDistribution[c.case_type] || 0) + 1;
         }
@@ -117,7 +134,9 @@ export async function GET(request: NextRequest) {
         const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
         const monthStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
         const monthLabel = `${date.getMonth() + 1}月`;
-        const count = casesArray.filter((c: any) => c.created_at && c.created_at.startsWith(monthStr)).length;
+        const count = casesArray.filter(
+          (c) => c.created_at && String(c.created_at).startsWith(monthStr),
+        ).length;
         monthlyTrend.push({ month: monthLabel, count });
       }
 
@@ -154,8 +173,8 @@ export async function GET(request: NextRequest) {
           result.reports = data || [];
           result.reportsTotal = count ?? 0;
         }
-      } catch (e: any) {
-        errors.push('线索列表异常: ' + e.message);
+      } catch (e: unknown) {
+        errors.push('线索列表异常: ' + errMessage(e));
         result.reports = [];
         result.reportsTotal = 0;
       }
@@ -176,8 +195,8 @@ export async function GET(request: NextRequest) {
           result.applications = data || [];
           result.applicationsTotal = count ?? 0;
         }
-      } catch (e: any) {
-        errors.push('申请列表异常: ' + e.message);
+      } catch (e: unknown) {
+        errors.push('申请列表异常: ' + errMessage(e));
         result.applications = [];
         result.applicationsTotal = 0;
       }
@@ -198,8 +217,8 @@ export async function GET(request: NextRequest) {
           result.documents = data || [];
           result.documentsTotal = count ?? 0;
         }
-      } catch (e: any) {
-        errors.push('文书列表异常: ' + e.message);
+      } catch (e: unknown) {
+        errors.push('文书列表异常: ' + errMessage(e));
         result.documents = [];
         result.documentsTotal = 0;
       }
@@ -220,8 +239,8 @@ export async function GET(request: NextRequest) {
           result.consultations = data || [];
           result.consultationsTotal = count ?? 0;
         }
-      } catch (e: any) {
-        errors.push('咨询列表异常: ' + e.message);
+      } catch (e: unknown) {
+        errors.push('咨询列表异常: ' + errMessage(e));
         result.consultations = [];
         result.consultationsTotal = 0;
       }
@@ -236,11 +255,11 @@ export async function GET(request: NextRequest) {
     console.log('[admin/data] Success, returning result');
     return NextResponse.json({ ...result, success: true });
     
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[admin/data] Fatal error:', error);
     return NextResponse.json({ 
       error: '获取数据失败', 
-      details: error?.message || '未知错误',
+      details: errMessage(error) || '未知错误',
       stats: result.stats || { reports: 0, applications: 0, documents: 0, consultations: 0 }
     }, { status: 500 });
   }
@@ -252,10 +271,15 @@ export async function PUT(request: NextRequest) {
   }
 
   try {
-    const { type, id, data } = await request.json();
+    const body = (await request.json()) as {
+      type?: string;
+      id?: string | number;
+      data?: Record<string, unknown>;
+    };
+    const { type, id, data } = body;
     const client = getSupabaseClient();
 
-    if (!type || !id || !data) {
+    if (!type || id === undefined || id === null || !data) {
       return NextResponse.json({ error: '参数不完整' }, { status: 400 });
     }
 
@@ -285,8 +309,8 @@ export async function PUT(request: NextRequest) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('更新异常:', error);
-    return NextResponse.json({ error: '更新失败', details: error?.message }, { status: 500 });
+    return NextResponse.json({ error: '更新失败', details: errMessage(error) }, { status: 500 });
   }
 }
